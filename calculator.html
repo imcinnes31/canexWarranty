@@ -74,21 +74,35 @@
                 var warrantyDisplay = '';
 
                 // Determine what program type to use in display
-                var program = 'SPP';
-                if (type == "replacement") {
-                    program = 'Replacement Plan';
-                } else if (type == "apple") {
-                    program = 'AppleCare';
-                }
-                warrantyDisplay += '<p>' + program + ' Code: <b>' + code + '</b></p>';
-                if (type == 'apple' || type == 'replacement') {
-                    warrantyDisplay += '<p>' + program + ' Length: <b>' + length + ' years</b></p>';
+                if (type == 'non spp') {
+                    warrantyDisplay += '<p><b>Price Of Credit Plan</b></p>';
+                    warrantyDisplay += '<table style="margin-left:auto;margin-right:auto;">';
+                    for (let i = 1; i <= 3; i++) {
+                        warrantyDisplay += '<tr>';
+                        warrantyDisplay += '<td style="width:20%;font-weight:bold;">' + i + ' yr:</td>';
+                        const itemPriceCal = ((parseFloat(itemPrice) + parseFloat(itemPrice * (adminFees[i - 1] / 100)))/(i * 12)).toFixed(2);
+                        warrantyDisplay += '<td style="width:40%;">$' + itemPriceCal + '/mth</td>';
+                        warrantyDisplay += '<td style="width:40%;">($' + (itemPriceCal/2).toFixed(2) + ' x2)</td>';
+                        warrantyDisplay += '</tr>'; 
+                    }   
+                    warrantyDisplay += '</table>';
+                    document.getElementById('warrantyListDiv').innerHTML = warrantyDisplay;
+                    document.getElementById('warrantyListDiv').style.display = 'block';
                 } else {
-                    warrantyDisplay += '<p>' + program + ' Length: <b>+' + length + ' years</b></p>';
-                }
-                warrantyDisplay += '<p>' + program + ' Price' + (type != 'apple' && discountPercent > 0 ? ' (' + discountPercent + '% off)' : '') + ': <b>$' + warrantyPrice + '</b></p>';
+                    var program = 'SPP';
+                    if (type == "replacement") {
+                        program = 'Replacement Plan';
+                    } else if (type == "apple") {
+                        program = 'AppleCare';
+                    }
+                    warrantyDisplay += '<p>' + program + ' Code: <b>' + code + '</b></p>';
+                    if (type == 'apple' || type == 'replacement') {
+                        warrantyDisplay += '<p>' + program + ' Length: <b>' + length + ' years</b></p>';
+                    } else {
+                        warrantyDisplay += '<p>' + program + ' Length: <b>+' + length + ' years</b></p>';
+                    }
+                    warrantyDisplay += '<p>' + program + ' Price' + (type != 'apple' && discountPercent > 0 ? ' (' + discountPercent + '% off)' : '') + ': <b>$' + warrantyPrice + '</b></p>';
 
-                // if (type != 'apple') {
                     let nextLengthYears = null;
                     const itemPriceWithTax = (itemPrice * (1 + GST + mbPST)).toFixed(2);
                     const warrantyPriceWithTax = (warrantyPrice * (1 + GST + mbPST)).toFixed(2);
@@ -114,22 +128,19 @@
                             warrantyDisplay += '<p style="color:blue"><b>The purchase of the ' + program + ' would qualify the cutomer for the ' + (nextLengthYears + 1) + ' year plan, if they buy $' + ((minCreditYearsTotal[nextLengthYears] - totalPriceWithTax)/(1 + GST + mbPST)).toFixed(2) + ' worth more of items before tax.</b></p>';
                         }
                     }
-                // }
 
-                warrantyDisplay += '<p><b>Price of ' + program + ' (incl. tax)</b></p>';
-                warrantyDisplay += '<table style="margin-left:auto;margin-right:auto;">';
-                for (let i = 1; i <= 3; i++) {
-                    warrantyDisplay += '<tr>';
-                    warrantyDisplay += '<td style="width:20%;font-weight:bold;">' + i + ' yr:</td>';
-                    const priceCal = ((parseFloat(warrantyPriceWithTax) + parseFloat(warrantyPriceWithTax * (adminFees[i - 1] / 100)))/(i * 12)).toFixed(2);
-                    warrantyDisplay += '<td style="width:40%;">$' + priceCal + '/mth</td>';
-                    warrantyDisplay += '<td style="width:40%;">($' + (priceCal/2).toFixed(2) + ' x2)</td>';
-                    warrantyDisplay += '</tr>'; 
-                }   
-                warrantyDisplay += '</table>';
+                    warrantyDisplay += '<p><b>Price of ' + program + ' (incl. tax)</b></p>';
+                    warrantyDisplay += '<table style="margin-left:auto;margin-right:auto;">';
+                    for (let i = 1; i <= 3; i++) {
+                        warrantyDisplay += '<tr>';
+                        warrantyDisplay += '<td style="width:20%;font-weight:bold;">' + i + ' yr:</td>';
+                        const priceCal = ((parseFloat(warrantyPriceWithTax) + parseFloat(warrantyPriceWithTax * (adminFees[i - 1] / 100)))/(i * 12)).toFixed(2);
+                        warrantyDisplay += '<td style="width:40%;">$' + priceCal + '/mth</td>';
+                        warrantyDisplay += '<td style="width:40%;">($' + (priceCal/2).toFixed(2) + ' x2)</td>';
+                        warrantyDisplay += '</tr>'; 
+                    }   
+                    warrantyDisplay += '</table>';
 
-                // FUTURE UPDATE: PRICE WITHOUT SPP AND WITH
-                // if (type != 'apple') {
                     warrantyDisplay += '<p><b>Price Without ' + program + ' (incl. tax)</b></p>';
                     warrantyDisplay += '<table style="margin-left:auto;margin-right:auto;">';
                     for (let i = 1; i <= 3; i++) {
@@ -153,15 +164,15 @@
                         warrantyDisplay += '</tr>'; 
                     }   
                     warrantyDisplay += '</table>';
-                // }
 
-                if (type == 'replacement') {
-                    warrantyDisplay += '<p><b>Note: Replacement plan does not include power tools, cell phones, and tablets.</b></p>';
+                    if (type == 'replacement') {
+                        warrantyDisplay += '<p><b>Note: Replacement plan does not include power tools, cell phones, and tablets.</b></p>';
+                    }
+                    document.getElementById('warrantyListDiv').innerHTML = warrantyDisplay;
+                    document.getElementById('warrantyListDiv').style.display = 'block';
+                    document.getElementById('barcode').style.display = 'block';
+                    JsBarcode('#barcode', barcodeNum);
                 }
-                document.getElementById('warrantyListDiv').innerHTML = warrantyDisplay;
-                document.getElementById('warrantyListDiv').style.display = 'block';
-                document.getElementById('barcode').style.display = 'block';
-                JsBarcode('#barcode', barcodeNum);
             }
 
             document.addEventListener('DOMContentLoaded', function () {
@@ -211,7 +222,7 @@
                     var productType = document.getElementById('product').value;
                     var warrantyYears = document.getElementById('yearsLength').value;
                     var warrantyInfo = null;
-                    if (pricesEntered < 300 && numAppliances == 1 && (productType != 'apple' && productType != 'tablets1' && productType != 'tablets2' && productType != 'smartphones1' && productType != 'smartphones2')) {
+                    if (pricesEntered < 300 && numAppliances == 1 && (productType != 'apple' && productType != 'non spp' && productType != 'tablets1' && productType != 'tablets2' && productType != 'smartphones1' && productType != 'smartphones2')) {
                         productType = 'replacement';
                         warrantyYears = 2;
                     }
@@ -300,6 +311,8 @@
                                 break;
                             }
                         }
+                    } else if (productType == 'non spp') {
+                        makeWarrantyTable(pricesEntered,productType,null,null,0,null,null,null);
                     } else {
                         for (const x in warrantyDict[productType][warrantyYears]) {
                             if (pricesEntered < warrantyDict[productType][warrantyYears][x]['maxPrice']) {
@@ -326,12 +339,13 @@
                 });
 
                 document.getElementById("product").addEventListener("change", (event) => {
+                    document.getElementById('priceInput').value = '';
+                    document.getElementById('buttonDiv').style.display = 'none';
                     if (event.target.value == "apple") {
                         document.getElementById('appleDiv').style.display = 'block';
                         // document.getElementById('priceInput').value = '';
                         // document.getElementById('priceDiv').style.display = 'none';
                         document.getElementById('lengthDiv').style.display = 'none';
-                        // document.getElementById('buttonDiv').style.display = 'none';
                         document.getElementById('appleItem').value = 'none';
                         document.getElementById('warrantyListDiv').style.display = 'none';
                         document.getElementById('barcode').style.display = 'none';
@@ -346,6 +360,14 @@
                         }
                         document.getElementById('yearsLength').innerHTML = yearsOptions;
                         document.getElementById('accessoryDiv').style.display = 'block';
+                    } else if (event.target.value == 'non spp') {
+                        document.getElementById('appleDiv').style.display = 'none';
+                        document.getElementById('lengthDiv').style.display = 'none';
+                        document.getElementById('appleItem').value = 'none';
+                        document.getElementById('warrantyListDiv').style.display = 'none';
+                        document.getElementById('barcode').style.display = 'none';
+                        document.getElementById('accessoryDiv').style.display = 'none';
+                        document.getElementById('accessoryInput').value = '';
                     } else {
                         document.getElementById('appleDiv').style.display = 'none';
                         const yearsNumbers = Object.keys(warrantyDict[event.target.value]).map(Number).sort(function(a, b) {return b - a;});
@@ -358,7 +380,7 @@
                         document.getElementById('accessoryInput').value = '';
                     }
                     document.getElementById('priceDiv').style.display = 'block';
-                    document.getElementById("priceLabel").innerHTML = event.target.value == 'appliances' ? 'Prices (separate by commas):' : 'Price:';
+                    document.getElementById("priceLabel").innerHTML = event.target.value == 'appliances' ? 'Prices (separate by commas):' : event.target.value == 'non spp' ? 'Total Price (incl. tax):': 'Price:';
                     const pricesEntered = parseFloat(document.getElementById('priceInput').value.replace(' ','').split(',').reduce((a, b) => a + (isNaN(Number(parseFloat(b).toFixed(2))) ? Number(parseFloat(0).toFixed(2)) : Number(parseFloat(b).toFixed(2))), 0)).toFixed(2);
                     if (pricesEntered < 300 || document.getElementById('product').value == 'apple') {
                         document.getElementById('lengthDiv').style.display = 'none';
@@ -394,7 +416,7 @@
                         const pricesEntered = parseFloat(document.getElementById('priceInput').value.replace(' ','').split(',').reduce((a, b) => a + (isNaN(Number(parseFloat(b).toFixed(2))) ? Number(parseFloat(0).toFixed(2)) : Number(parseFloat(b).toFixed(2))), 0)).toFixed(2);
                         if (pricesEntered < 300) {
                             document.getElementById('lengthDiv').style.display = 'none';
-                        } else if (document.getElementById('product').value != 'apple') {
+                        } else if (document.getElementById('product').value != 'apple' && document.getElementById('product').value != 'non spp') {
                             document.getElementById('lengthDiv').style.display = 'block';
                         }
                         if (pricesEntered == 0) {
@@ -408,7 +430,7 @@
                     const pricesEntered2 = parseFloat(document.getElementById('priceInput').value.replace(' ','').split(',').reduce((a, b) => a + (isNaN(Number(parseFloat(b).toFixed(2))) ? Number(parseFloat(0).toFixed(2)) : Number(parseFloat(b).toFixed(2))), 0)).toFixed(2);
                     if (pricesEntered2 < 300) {
                         document.getElementById('lengthDiv').style.display = 'none';
-                    } else if (document.getElementById('product').value != 'apple') {
+                    } else if (document.getElementById('product').value != 'apple' && document.getElementById('product').value != 'non spp') {
                         document.getElementById('lengthDiv').style.display = 'block';
                     }
                     if (pricesEntered2 == 0) {
@@ -480,6 +502,7 @@
                 <option value="tablets2">Tablets (Repair + 2 Year ADH)</option>
                 <option value="smartphones1">Smart Phones (Repair Only)</option>
                 <option value="smartphones2">Smart Phones (Repair + ADH)</option>
+                <option value="non spp">Non-SPP Product</option>
             </select>    
         </div>
 
